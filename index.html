@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="theme-color" content="#FF6B35"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="دكتور نور"/>
+<title>صحتي وغذائي - دكتور نور</title>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800;900&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Tajawal',sans-serif;direction:rtl;background:#FFFBF0;display:flex;align-items:center;justify-content:center}
+#app{font-family:'Tajawal',sans-serif;direction:rtl;background:#FFFBF0;width:100%;max-width:480px;height:100vh;max-height:900px;position:relative;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,0.12)}
+.screen{display:none;flex-direction:column;height:100vh;max-height:900px;overflow:hidden}
+.screen.active{display:flex}
+.btn{cursor:pointer;border:none;font-family:'Tajawal',sans-serif;font-weight:800;border-radius:50px;padding:13px 30px;font-size:16px;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:scale(1.05)}
+.btn:active{transform:scale(0.96)}
+.back-btn{cursor:pointer;background:rgba(255,255,255,0.85);border:none;border-radius:50px;padding:8px 18px;font-size:14px;font-weight:800;font-family:'Tajawal',sans-serif;color:#444}
+.card-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:16px;overflow-y:auto;flex:1}
+.dcard{border-radius:24px;cursor:pointer;transition:transform .2s,box-shadow .2s;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,0.09)}
+.dcard:hover{transform:translateY(-5px) scale(1.02);box-shadow:0 12px 30px rgba(0,0,0,0.14)}
+.dcard:active{transform:scale(0.97)}
+.msg{max-width:84%;padding:12px 16px;border-radius:18px;font-size:14px;line-height:1.8;word-break:break-word}
+.msg.bot{background:white;border:2px solid #EEE;color:#2D2D2D;align-self:flex-start;border-bottom-right-radius:4px}
+.msg.user{background:#5B4FD4;color:white;align-self:flex-end;border-bottom-left-radius:4px}
+.msg.loading{background:white;border:2px solid #EEE;color:#aaa;align-self:flex-start}
+.chat-input{flex:1;border:2.5px solid #DDD;border-radius:50px;padding:11px 18px;font-size:14px;font-family:'Tajawal',sans-serif;direction:rtl;outline:none}
+.chat-input:focus{border-color:#5B4FD4}
+.sbtn{width:46px;height:46px;border-radius:50%;background:#5B4FD4;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:22px;color:white;font-weight:900;transition:transform .15s;flex-shrink:0}
+.sbtn:hover{transform:scale(1.1)}
+.sbtn:disabled{opacity:.4;cursor:default;transform:none}
+.qbtn{background:#F0EEFF;border:2px solid #C5BBF7;border-radius:20px;padding:8px 14px;font-size:13px;color:#5B4FD4;cursor:pointer;font-family:'Tajawal',sans-serif;font-weight:700}
+.qbtn:hover{background:#DDD8FF}
+.bounce{animation:bonce 2.5s ease-in-out infinite}
+@keyframes bonce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+/* Install banner */
+#install-banner{display:none;position:fixed;bottom:0;left:0;right:0;background:linear-gradient(135deg,#FF6B35,#FF9A5C);padding:14px 20px;z-index:999;align-items:center;gap:12px;box-shadow:0 -4px 20px rgba(0,0,0,0.15)}
+#install-banner.show{display:flex}
+#install-banner p{color:white;font-size:14px;font-weight:700;flex:1;line-height:1.5}
+#install-banner .ibtn{background:white;color:#FF6B35;border:none;border-radius:20px;padding:8px 18px;font-size:13px;font-weight:900;cursor:pointer;font-family:'Tajawal',sans-serif;white-space:nowrap}
+#install-banner .xbtn{color:white;background:none;border:none;font-size:20px;cursor:pointer;flex-shrink:0}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- HOME -->
+<div class="screen active" id="s-home" style="background:linear-gradient(160deg,#FFF3E0,#E8F4FF,#F3E5FF);align-items:center;padding:24px 20px 30px;text-align:center;position:relative;overflow-y:auto">
+  <div style="position:absolute;top:14px;left:16px;font-size:28px;opacity:.5;animation:bonce 3s ease-in-out infinite">⭐</div>
+  <div style="position:absolute;top:50px;right:14px;font-size:20px;opacity:.4;animation:bonce 4s ease-in-out infinite .5s">🌈</div>
+  <div style="position:absolute;bottom:160px;left:12px;font-size:18px;opacity:.3;animation:bonce 5s ease-in-out infinite 1s">🍎</div>
+  <div style="margin-bottom:6px;margin-top:6px">
+    <div style="font-size:32px;font-weight:900;color:#2D2D2D;line-height:1.2">صحتي <span style="color:#FF6B35">وغذائي</span></div>
+    <div style="font-size:14px;color:#999;margin-top:4px;font-weight:600">تعلّم مع دكتور نور! 🎓</div>
+  </div>
+  <div class="bounce" style="margin:16px 0 10px">
+    <svg width="150" height="195" viewBox="0 0 150 195" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="75" cy="188" rx="40" ry="7" fill="#DDD" opacity=".5"/>
+      <rect x="54" y="155" width="16" height="32" rx="8" fill="#4A90D9"/>
+      <rect x="80" y="155" width="16" height="32" rx="8" fill="#4A90D9"/>
+      <ellipse cx="62" cy="187" rx="10" ry="6" fill="#3A7BC8"/>
+      <ellipse cx="88" cy="187" rx="10" ry="6" fill="#3A7BC8"/>
+      <rect x="40" y="100" width="70" height="62" rx="16" fill="white"/>
+      <rect x="40" y="100" width="70" height="62" rx="16" fill="#4A90D9" opacity=".15"/>
+      <polygon points="75,105 56,100 56,125" fill="white"/>
+      <polygon points="75,105 94,100 94,125" fill="white"/>
+      <path d="M60 118 Q55 130 62 138" stroke="#E74C3C" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <circle cx="62" cy="139" r="5" fill="#E74C3C"/>
+      <path d="M60 118 Q60 112 66 112 Q72 112 72 118" stroke="#E74C3C" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <rect x="82" y="118" width="20" height="16" rx="4" fill="#EEF5FF" stroke="#A0C4F1" stroke-width="1"/>
+      <rect x="90" y="121" width="4" height="10" rx="2" fill="#E74C3C"/>
+      <rect x="87" y="124" width="10" height="4" rx="2" fill="#E74C3C"/>
+      <rect x="22" y="104" width="22" height="40" rx="11" fill="#4A90D9"/>
+      <rect x="106" y="104" width="22" height="40" rx="11" fill="#4A90D9"/>
+      <ellipse cx="33" cy="148" rx="11" ry="10" fill="#FDBCB4"/>
+      <ellipse cx="117" cy="148" rx="11" ry="10" fill="#FDBCB4"/>
+      <rect x="65" y="88" width="20" height="18" rx="10" fill="#FDBCB4"/>
+      <ellipse cx="75" cy="68" rx="36" ry="34" fill="#FDBCB4"/>
+      <ellipse cx="75" cy="38" rx="36" ry="18" fill="#4A2800"/>
+      <rect x="39" y="38" width="72" height="14" fill="#4A2800"/>
+      <rect x="50" y="42" width="50" height="8" rx="4" fill="white" opacity=".9"/>
+      <ellipse cx="39" cy="68" rx="8" ry="10" fill="#FDBCB4"/>
+      <ellipse cx="111" cy="68" rx="8" ry="10" fill="#FDBCB4"/>
+      <ellipse cx="39" cy="68" rx="4" ry="6" fill="#F5A58A"/>
+      <ellipse cx="111" cy="68" rx="4" ry="6" fill="#F5A58A"/>
+      <ellipse cx="62" cy="65" rx="10" ry="11" fill="white"/>
+      <ellipse cx="88" cy="65" rx="10" ry="11" fill="white"/>
+      <circle cx="63" cy="66" r="7" fill="#3D2B1F"/>
+      <circle cx="89" cy="66" r="7" fill="#3D2B1F"/>
+      <circle cx="65" cy="63" r="2.5" fill="white"/>
+      <circle cx="91" cy="63" r="2.5" fill="white"/>
+      <path d="M54 55 Q62 51 70 55" stroke="#4A2800" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M80 55 Q88 51 96 55" stroke="#4A2800" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <ellipse cx="75" cy="74" rx="4" ry="3" fill="#F5A58A"/>
+      <path d="M60 83 Q75 95 90 83" stroke="#C0724C" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M63 84 Q75 92 87 84" stroke="white" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <ellipse cx="54" cy="78" rx="10" ry="6" fill="#FFB6A3" opacity=".55"/>
+      <ellipse cx="96" cy="78" rx="10" ry="6" fill="#FFB6A3" opacity=".55"/>
+      <rect x="100" y="130" width="26" height="32" rx="4" fill="#FFF9E0" stroke="#FFD580" stroke-width="1.5"/>
+      <line x1="105" y1="140" x2="121" y2="140" stroke="#AAA" stroke-width="1.5"/>
+      <line x1="105" y1="145" x2="121" y2="145" stroke="#AAA" stroke-width="1.5"/>
+      <line x1="105" y1="150" x2="118" y2="150" stroke="#AAA" stroke-width="1.5"/>
+      <rect x="109" y="127" width="8" height="6" rx="2" fill="#FFD580"/>
+    </svg>
+  </div>
+  <div style="background:white;border-radius:22px;padding:16px 22px;margin-bottom:22px;box-shadow:0 6px 20px rgba(0,0,0,0.07);max-width:300px;border:2.5px solid #F0EEFF">
+    <div style="font-size:17px;font-weight:900;color:#2D2D2D;margin-bottom:4px">مرحباً! أنا دكتور نور 👋</div>
+    <div style="font-size:13px;color:#777;line-height:1.8">صديقك الطبيب، سنتعلم معاً عن علاقة الجسم بالطعام بطريقة ممتعة!</div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:12px;width:100%;max-width:270px">
+    <button class="btn" style="background:linear-gradient(135deg,#FF6B35,#FF9A5C);color:white;box-shadow:0 5px 16px rgba(255,107,53,.4);font-size:17px" onclick="go('s-list')">🔍 استكشف الاضطرابات</button>
+    <button class="btn" style="background:linear-gradient(135deg,#5B4FD4,#8B7FE8);color:white;box-shadow:0 5px 16px rgba(91,79,212,.4);font-size:17px" onclick="go('s-chat');initChat()">💬 تحدث مع دكتور نور</button>
+  </div>
+</div>
+
+<!-- LIST -->
+<div class="screen" id="s-list">
+  <div style="background:linear-gradient(135deg,#FF6B35,#FF9A5C);padding:18px 18px 14px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
+    <button class="back-btn" onclick="go('s-home')">← رجوع</button>
+    <div style="font-size:18px;font-weight:900;color:white">اضطرابات الأكل 📚</div>
+    <div style="width:72px"></div>
+  </div>
+  <div style="background:#FFF8F0;padding:10px 16px 4px;flex-shrink:0">
+    <p style="font-size:13px;color:#AAA;font-weight:600">اضغط على البطاقة لتتعلم أكثر 👇</p>
+  </div>
+  <div class="card-grid" id="card-grid"></div>
+</div>
+
+<!-- DETAIL -->
+<div class="screen" id="s-detail">
+  <div id="dtop" style="padding:16px 18px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
+    <button class="back-btn" onclick="go('s-list')">← رجوع</button>
+    <div id="dtitle" style="font-size:15px;font-weight:900;color:white;text-align:center;flex:1;margin:0 8px"></div>
+    <div style="width:60px"></div>
+  </div>
+  <div id="dbody" style="padding:18px;overflow-y:auto;flex:1;background:#FAFAFA"></div>
+</div>
+
+<!-- CHAT -->
+<div class="screen" id="s-chat" style="background:#F7F5FF">
+  <div style="background:linear-gradient(135deg,#5B4FD4,#8B7FE8);padding:14px 18px;display:flex;align-items:center;gap:12px;flex-shrink:0">
+    <button class="back-btn" onclick="go('s-home')">← رجوع</button>
+    <svg width="42" height="42" viewBox="0 0 42 42" xmlns="http://www.w3.org/2000/svg" style="border-radius:50%;background:white;flex-shrink:0">
+      <ellipse cx="21" cy="28" rx="12" ry="10" fill="#4A90D9"/>
+      <ellipse cx="21" cy="17" rx="11" ry="11" fill="#FDBCB4"/>
+      <ellipse cx="21" cy="9" rx="11" ry="6" fill="#4A2800"/>
+      <circle cx="16" cy="18" r="3.5" fill="#3D2B1F"/>
+      <circle cx="26" cy="18" r="3.5" fill="#3D2B1F"/>
+      <circle cx="17" cy="17" r="1.2" fill="white"/>
+      <circle cx="27" cy="17" r="1.2" fill="white"/>
+      <path d="M16 24 Q21 28 26 24" stroke="#C0724C" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <ellipse cx="13" cy="21" rx="4" ry="2.5" fill="#FFB6A3" opacity=".6"/>
+      <ellipse cx="29" cy="21" rx="4" ry="2.5" fill="#FFB6A3" opacity=".6"/>
+    </svg>
+    <div>
+      <div style="font-size:16px;font-weight:900;color:white">دكتور نور</div>
+      <div style="font-size:11px;color:rgba(255,255,255,.8)" id="online-status">مساعد ذكي تعليمي</div>
+    </div>
+  </div>
+  <div id="msgs" style="flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px">
+    <div style="background:#EDE9FF;border-radius:14px;padding:12px 14px;font-size:12px;color:#5B4FD4;text-align:center;font-weight:700">هذه محادثة تعليمية فقط. للمساعدة الطبية تحدث مع والديك أو طبيبك.</div>
+  </div>
+  <div style="padding:8px 14px 6px;background:white;border-top:2px solid #EEEAFF;flex-shrink:0">
+    <p style="font-size:12px;color:#BBB;margin-bottom:7px;font-weight:700">أسئلة سريعة:</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="qbtn" onclick="sendQ('ما هو اضطراب الأكل؟')">ما اضطراب الأكل؟</button>
+      <button class="qbtn" onclick="sendQ('كيف أتناول غذاءً صحياً؟')">غذاء صحي</button>
+      <button class="qbtn" onclick="sendQ('متى أتحدث مع الطبيب؟')">متى أرى الطبيب؟</button>
+    </div>
+  </div>
+  <div style="display:flex;gap:10px;padding:12px 14px;background:white;border-top:1.5px solid #F0EEFF;flex-shrink:0">
+    <button class="sbtn" id="sbtn" onclick="sendMsg()" disabled>➤</button>
+    <input class="chat-input" id="cinput" placeholder="اكتب سؤالك هنا..." oninput="document.getElementById('sbtn').disabled=!this.value.trim()" onkeydown="if(event.key==='Enter')sendMsg()"/>
+  </div>
+</div>
+
+</div>
+
+<!-- Install Banner -->
+<div id="install-banner">
+  <p>📲 ثبّت التطبيق على جهازك!</p>
+  <button class="ibtn" id="install-btn">تثبيت</button>
+  <button class="xbtn" onclick="document.getElementById('install-banner').classList.remove('show')">✕</button>
+</div>
+
+<script>
+// ── Service Worker ──
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js')
+      .then(reg => console.log('SW registered'))
+      .catch(err => console.log('SW error', err));
+  });
+}
+
+// ── Install Prompt ──
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('install-banner').classList.add('show');
+});
+document.getElementById('install-btn').addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('install-banner').classList.remove('show');
+});
+window.addEventListener('appinstalled', () => {
+  document.getElementById('install-banner').classList.remove('show');
+});
+
+// ── Online/Offline indicator ──
+function updateOnlineStatus() {
+  const el = document.getElementById('online-status');
+  if (el) el.textContent = navigator.onLine ? 'مساعد ذكي تعليمي' : '⚠️ غير متصل - الدردشة غير متاحة';
+}
+window.addEventListener('online', updateOnlineStatus);
+window.addEventListener('offline', updateOnlineStatus);
+
+// ── App Data ──
+const D=[
+{id:1,name:"فقدان الشهية العصبي",
+ colors:{top:"linear-gradient(135deg,#FF6B6B,#FF9A9A)",bg:"#FFF0EE",tag:"#FADBD8",tagT:"#A93226",dot:"#E74C3C"},
+ art:`<svg width="120" height="100" viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="60" cy="95" rx="44" ry="6" fill="#FFD6D0" opacity=".4"/>
+  <ellipse cx="60" cy="70" rx="44" ry="12" fill="#F5F5F5"/>
+  <ellipse cx="60" cy="68" rx="40" ry="10" fill="white" stroke="#EEE" stroke-width="1.5"/>
+  <ellipse cx="60" cy="67" rx="28" ry="7" fill="#FAF5F0"/>
+  <circle cx="55" cy="66" r="4" fill="#90EE90"/>
+  <circle cx="63" cy="67" r="3" fill="#FFB347"/>
+  <line x1="16" y1="52" x2="16" y2="78" stroke="#CCC" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="104" y1="52" x2="104" y2="78" stroke="#CCC" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="60" cy="30" r="24" fill="#FFE5B4"/>
+  <ellipse cx="60" cy="22" rx="24" ry="12" fill="#8B5E3C"/>
+  <circle cx="52" cy="28" r="4" fill="#3D2B1F"/>
+  <circle cx="68" cy="28" r="4" fill="#3D2B1F"/>
+  <circle cx="53" cy="27" r="1.5" fill="white"/>
+  <circle cx="69" cy="27" r="1.5" fill="white"/>
+  <path d="M48 21 Q52 18 56 21" stroke="#4A2800" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M64 21 Q68 18 72 21" stroke="#4A2800" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M54 36 Q60 33 66 36" stroke="#C0724C" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <ellipse cx="49" cy="32" rx="6" ry="3.5" fill="#FFB6A3" opacity=".5"/>
+  <ellipse cx="71" cy="32" rx="6" ry="3.5" fill="#FFB6A3" opacity=".5"/>
+  <circle cx="82" cy="12" r="7" fill="white" stroke="#FFB5AC" stroke-width="1.5"/>
+  <text x="82" y="16" text-anchor="middle" font-size="9" fill="#E74C3C">لا!</text>
+  <circle cx="76" cy="20" r="3" fill="white" stroke="#FFB5AC" stroke-width="1"/>
+  <circle cx="80" cy="23" r="2" fill="white" stroke="#FFB5AC" stroke-width="1"/>
+ </svg>`,
+ desc:"يشعر الشخص بخوف شديد من زيادة الوزن فيأكل أقل بكثير مما يحتاجه جسمه للنمو والصحة.",
+ signs:["تناول كميات صغيرة جداً من الطعام","قلق شديد ومستمر حول الوزن","تجنب الأكل مع العائلة أو الأصدقاء","رؤية الجسم بطريقة غير حقيقية"],
+ tip:"💚 جسمك النامي يحتاج غذاءً كافياً ليكون قوياً وسعيداً!"},
+{id:2,name:"الشره المرضي العصبي",
+ colors:{top:"linear-gradient(135deg,#9B59B6,#D7BDE2)",bg:"#F5EEF8",tag:"#E8DAEF",tagT:"#6C3483",dot:"#8E44AD"},
+ art:`<svg width="120" height="100" viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="60" cy="95" rx="44" ry="6" fill="#E8DAEF" opacity=".4"/>
+  <circle cx="38" cy="68" r="12" fill="#FF6B6B"/>
+  <circle cx="55" cy="64" r="14" fill="#FFB347"/>
+  <circle cx="72" cy="66" r="13" fill="#90EE90"/>
+  <circle cx="88" cy="70" r="10" fill="#FF6B9D"/>
+  <text x="38" y="72" text-anchor="middle" font-size="12">🍕</text>
+  <text x="55" y="68" text-anchor="middle" font-size="14">🍔</text>
+  <text x="72" y="70" text-anchor="middle" font-size="13">🍰</text>
+  <text x="88" y="74" text-anchor="middle" font-size="11">🍫</text>
+  <circle cx="60" cy="28" r="24" fill="#FDBCB4"/>
+  <ellipse cx="60" cy="16" rx="24" ry="13" fill="#6B3A2A"/>
+  <circle cx="51" cy="27" r="5.5" fill="white"/>
+  <circle cx="69" cy="27" r="5.5" fill="white"/>
+  <circle cx="51" cy="27" r="3.5" fill="#3D2B1F"/>
+  <circle cx="69" cy="27" r="3.5" fill="#3D2B1F"/>
+  <circle cx="52" cy="26" r="1.5" fill="white"/>
+  <circle cx="70" cy="26" r="1.5" fill="white"/>
+  <ellipse cx="60" cy="36" rx="6" ry="4" fill="#C0724C"/>
+  <ellipse cx="60" cy="35" rx="5" ry="2" fill="#FF9988"/>
+  <ellipse cx="48" cy="32" rx="6" ry="3.5" fill="#FFB6A3" opacity=".5"/>
+  <ellipse cx="72" cy="32" rx="6" ry="3.5" fill="#FFB6A3" opacity=".5"/>
+  <path d="M15 50 Q15 80 40 85" stroke="#9B59B6" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-dasharray="4,3"/>
+  <path d="M105 50 Q105 80 80 85" stroke="#9B59B6" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-dasharray="4,3"/>
+ </svg>`,
+ desc:"يأكل الشخص كميات كبيرة فجأة ثم يشعر بالذنب الشديد ويحاول التخلص من الطعام بطرق تضر جسمه.",
+ signs:["أكل كميات كبيرة فجأة في وقت قصير","الاختباء أثناء الأكل والشعور بالخجل","ذنب شديد بعد كل وجبة","زيارات متكررة للحمام بعد الأكل"],
+ tip:"💜 الأكل يجب أن يكون مصدر سعادة وصحة!"},
+{id:3,name:"اضطراب نهم الطعام",
+ colors:{top:"linear-gradient(135deg,#E67E22,#F8C471)",bg:"#FEF5E7",tag:"#FDEBD0",tagT:"#A04000",dot:"#E67E22"},
+ art:`<svg width="120" height="100" viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="60" cy="95" rx="44" ry="6" fill="#FDEBD0" opacity=".4"/>
+  <rect x="10" y="72" width="100" height="8" rx="4" fill="#D4A76A"/>
+  <rect x="20" y="80" width="8" height="14" rx="4" fill="#B8874A"/>
+  <rect x="92" y="80" width="8" height="14" rx="4" fill="#B8874A"/>
+  <circle cx="32" cy="68" r="10" fill="#FF6B35" opacity=".9"/>
+  <circle cx="54" cy="66" r="12" fill="#FFD700" opacity=".9"/>
+  <circle cx="76" cy="67" r="11" fill="#FF6B9D" opacity=".9"/>
+  <circle cx="96" cy="69" r="9" fill="#90EE90" opacity=".9"/>
+  <text x="32" y="72" text-anchor="middle" font-size="11">🍩</text>
+  <text x="54" y="70" text-anchor="middle" font-size="13">🌮</text>
+  <text x="76" y="71" text-anchor="middle" font-size="12">🧁</text>
+  <text x="96" y="73" text-anchor="middle" font-size="10">🍟</text>
+  <circle cx="35" cy="32" r="22" fill="#FDBCB4"/>
+  <ellipse cx="35" cy="20" rx="22" ry="12" fill="#4A2800"/>
+  <circle cx="28" cy="30" r="4" fill="#3D2B1F"/>
+  <circle cx="42" cy="30" r="4" fill="#3D2B1F"/>
+  <circle cx="29" cy="29" r="1.5" fill="white"/>
+  <circle cx="43" cy="29" r="1.5" fill="white"/>
+  <path d="M27 38 Q35 46 43 38" stroke="#C0724C" stroke-width="2.5" fill="#FF9988" stroke-linecap="round"/>
+  <ellipse cx="27" cy="35" rx="5" ry="3" fill="#FFB6A3" opacity=".5"/>
+  <ellipse cx="43" cy="35" rx="5" ry="3" fill="#FFB6A3" opacity=".5"/>
+  <line x1="52" y1="38" x2="58" y2="58" stroke="#AAA" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="60" y1="22" x2="70" y2="22" stroke="#FF8C00" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+  <line x1="62" y1="28" x2="74" y2="26" stroke="#FF8C00" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+  <line x1="62" y1="34" x2="72" y2="34" stroke="#FF8C00" stroke-width="2" stroke-linecap="round" opacity=".4"/>
+ </svg>`,
+ desc:"يأكل الشخص كميات كبيرة جداً في وقت قصير ويشعر أنه لا يستطيع التوقف، ثم يشعر بالضيق الشديد.",
+ signs:["أكل سريع وكثير جداً في وقت قصير","الأكل حتى الشعور بعدم الراحة","تفضيل الأكل بمفرده","الحزن والذنب الشديد بعد الأكل"],
+ tip:"🧡 جسمك يعرف متى يشبع. استمع له بهدوء!"},
+{id:4,name:"اضطراب تجنب الطعام",
+ colors:{top:"linear-gradient(135deg,#27AE60,#82E0AA)",bg:"#EAFAF1",tag:"#D5F5E3",tagT:"#1E8449",dot:"#27AE60"},
+ art:`<svg width="120" height="100" viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="60" cy="95" rx="44" ry="6" fill="#D5F5E3" opacity=".4"/>
+  <circle cx="22" cy="70" r="13" fill="#FFE0E0"/>
+  <text x="22" y="74" text-anchor="middle" font-size="14">🥦</text>
+  <line x1="13" y1="61" x2="31" y2="79" stroke="#E74C3C" stroke-width="3" stroke-linecap="round"/>
+  <line x1="31" y1="61" x2="13" y2="79" stroke="#E74C3C" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="60" cy="72" r="13" fill="#FFE0E0"/>
+  <text x="60" y="76" text-anchor="middle" font-size="14">🍅</text>
+  <line x1="51" y1="63" x2="69" y2="81" stroke="#E74C3C" stroke-width="3" stroke-linecap="round"/>
+  <line x1="69" y1="63" x2="51" y2="81" stroke="#E74C3C" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="98" cy="70" r="13" fill="#FFE0E0"/>
+  <text x="98" y="74" text-anchor="middle" font-size="14">🥕</text>
+  <line x1="89" y1="61" x2="107" y2="79" stroke="#E74C3C" stroke-width="3" stroke-linecap="round"/>
+  <line x1="107" y1="61" x2="89" y2="79" stroke="#E74C3C" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="60" cy="28" r="22" fill="#FDBCB4"/>
+  <ellipse cx="60" cy="16" rx="22" ry="12" fill="#C0392B"/>
+  <circle cx="52" cy="27" r="4" fill="#3D2B1F"/>
+  <circle cx="68" cy="27" r="4" fill="#3D2B1F"/>
+  <circle cx="53" cy="26" r="1.5" fill="white"/>
+  <circle cx="69" cy="26" r="1.5" fill="white"/>
+  <path d="M54 36 Q60 34 66 36" stroke="#C0724C" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <ellipse cx="48" cy="32" rx="5" ry="3" fill="#FFB6A3" opacity=".5"/>
+  <ellipse cx="72" cy="32" rx="5" ry="3" fill="#FFB6A3" opacity=".5"/>
+  <path d="M38 44 Q48 48 52 44 Q56 40 60 44" stroke="#FDBCB4" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M82 44 Q72 48 68 44 Q64 40 60 44" stroke="#FDBCB4" stroke-width="6" fill="none" stroke-linecap="round"/>
+ </svg>`,
+ desc:"يتجنب الشخص أنواعاً كثيرة من الطعام بسبب الخوف من رائحتها أو ملمسها أو لونها.",
+ signs:["رفض الطعام بسبب الملمس أو الرائحة","قلق شديد عند تناول أطعمة جديدة","الأكل من أصناف محدودة جداً","نقص في التغذية بسبب قلة التنوع"],
+ tip:"💚 العالم مليء بأطعمة لذيذة تنتظر أن تجربها!"},
+{id:5,name:"اضطراب بيكا",
+ colors:{top:"linear-gradient(135deg,#E74C3C,#FF7675)",bg:"#FDEDEC",tag:"#FADBD8",tagT:"#922B21",dot:"#C0392B"},
+ art:`<svg width="120" height="100" viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="60" cy="95" rx="44" ry="6" fill="#FADBD8" opacity=".4"/>
+  <rect x="5" y="78" width="110" height="10" rx="4" fill="#D4A76A" opacity=".4"/>
+  <rect x="18" y="60" width="18" height="18" rx="3" fill="#C8A96E"/>
+  <text x="27" y="73" text-anchor="middle" font-size="10" fill="#8B6914" font-weight="700">تراب</text>
+  <rect x="52" y="62" width="16" height="16" rx="3" fill="#EEE" stroke="#CCC" stroke-width="1"/>
+  <text x="60" y="74" text-anchor="middle" font-size="9" fill="#888">ورق</text>
+  <rect x="86" y="63" width="16" height="14" rx="3" fill="#B0C4DE"/>
+  <text x="94" y="74" text-anchor="middle" font-size="8" fill="#4A6FA5">حجارة</text>
+  <line x1="18" y1="60" x2="36" y2="78" stroke="#E74C3C" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="36" y1="60" x2="18" y2="78" stroke="#E74C3C" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="52" y1="62" x2="68" y2="78" stroke="#E74C3C" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="68" y1="62" x2="52" y2="78" stroke="#E74C3C" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="86" y1="63" x2="102" y2="77" stroke="#E74C3C" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="102" y1="63" x2="86" y2="77" stroke="#E74C3C" stroke-width="2.5" stroke-linecap="round"/>
+  <polygon points="60,2 82,38 38,38" fill="#FF6B35"/>
+  <polygon points="60,5 79,36 41,36" fill="#FF8C42"/>
+  <text x="60" y="30" text-anchor="middle" font-size="18" font-weight="900" fill="white">!</text>
+  <circle cx="60" cy="55" r="15" fill="#FDBCB4"/>
+  <circle cx="55" cy="53" r="2.8" fill="#3D2B1F"/>
+  <circle cx="65" cy="53" r="2.8" fill="#3D2B1F"/>
+  <circle cx="56" cy="52" r="1" fill="white"/>
+  <circle cx="66" cy="52" r="1" fill="white"/>
+  <path d="M55 59 Q60 57 65 59" stroke="#C0724C" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  <ellipse cx="51" cy="56" rx="4" ry="2.5" fill="#FFB6A3" opacity=".5"/>
+  <ellipse cx="69" cy="56" rx="4" ry="2.5" fill="#FFB6A3" opacity=".5"/>
+ </svg>`,
+ desc:"يأكل الشخص أشياء لا تعتبر طعاماً مثل التراب أو الطباشير أو الورق، وهذا يسبب أضراراً صحية خطيرة جداً.",
+ signs:["رغبة في أكل أشياء غير صالحة للأكل","أكل مواد مثل الرمل أو الطين أو الورق","يستمر هذا السلوك أكثر من شهر","خطر التسمم أو الإصابة الجسدية"],
+ tip:"🚨 إذا رأيت هذا السلوك أخبر والديك أو معلمك فوراً!"},
+{id:6,name:"اضطراب الاجترار",
+ colors:{top:"linear-gradient(135deg,#2980B9,#7FB3D3)",bg:"#EBF5FB",tag:"#D6EAF8",tagT:"#1A5276",dot:"#2980B9"},
+ art:`<svg width="120" height="100" viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="60" cy="95" rx="44" ry="6" fill="#D6EAF8" opacity=".4"/>
+  <path d="M35 72 Q30 60 38 52 Q46 44 55 50 Q64 56 72 50 Q80 44 85 54 Q90 64 82 74 Q74 84 60 82 Q46 80 35 72Z" fill="#AED6F1" stroke="#5DADE2" stroke-width="1.5"/>
+  <path d="M48 65 Q60 70 72 65" stroke="#2980B9" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"/>
+  <defs>
+    <marker id="aU" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 8L5 1L9 8" fill="none" stroke="#2980B9" stroke-width="1.8"/></marker>
+    <marker id="aD" viewBox="0 0 10 10" refX="5" refY="1" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 2L5 9L9 2" fill="none" stroke="#2980B9" stroke-width="1.8"/></marker>
+  </defs>
+  <path d="M25 78 Q15 65 22 50 Q29 35 40 38" stroke="#2980B9" stroke-width="2.5" fill="none" stroke-linecap="round" marker-end="url(#aU)"/>
+  <path d="M40 38 Q50 30 60 35 Q70 30 80 38" stroke="#2980B9" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M80 38 Q91 35 98 50 Q105 65 95 78" stroke="#2980B9" stroke-width="2.5" fill="none" stroke-linecap="round" marker-end="url(#aD)"/>
+  <circle cx="60" cy="26" r="20" fill="#FDBCB4"/>
+  <ellipse cx="60" cy="14" rx="20" ry="10" fill="#5D4037"/>
+  <circle cx="53" cy="25" r="3.5" fill="#3D2B1F"/>
+  <circle cx="67" cy="25" r="3.5" fill="#3D2B1F"/>
+  <circle cx="54" cy="24" r="1.2" fill="white"/>
+  <circle cx="68" cy="24" r="1.2" fill="white"/>
+  <path d="M55 32 Q60 35 65 32" stroke="#C0724C" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  <ellipse cx="50" cy="28" rx="5" ry="3" fill="#FFB6A3" opacity=".5"/>
+  <ellipse cx="70" cy="28" rx="5" ry="3" fill="#FFB6A3" opacity=".5"/>
+  <text x="100" y="20" font-size="18" fill="#2980B9" font-weight="900">?</text>
+ </svg>`,
+ desc:"بعد تناول الطعام يعود الطعام من المعدة إلى الفم مرة أخرى دون ألم أو غثيان، ويحدث هذا بشكل متكرر.",
+ signs:["عودة الطعام للفم بعد الأكل بدقائق","لا يوجد غثيان أو ألم مصاحب","يحدث بشكل متكرر كل يوم","قد يؤثر على الحياة الاجتماعية"],
+ tip:"💙 الجهاز الهضمي يعمل بشكل رائع مع الرعاية الصحيحة!"}
+];
+
+function buildGrid(){
+  document.getElementById('card-grid').innerHTML=D.map(d=>`
+    <div class="dcard" onclick="showDetail(${d.id})" style="background:${d.colors.bg}">
+      <div style="background:${d.colors.top};padding:16px 10px 10px;display:flex;align-items:center;justify-content:center;min-height:115px">${d.art}</div>
+      <div style="padding:12px 12px 14px;text-align:center">
+        <div style="font-size:13px;font-weight:900;color:#1A1A2E;line-height:1.4;margin-bottom:6px">${d.name}</div>
+        <span style="background:${d.colors.tag};color:${d.colors.tagT};font-size:11px;font-weight:700;padding:3px 12px;border-radius:20px;display:inline-block">اضغط لتعرف أكثر</span>
+      </div>
+    </div>`).join('');
+}
+
+function showDetail(id){
+  const d=D.find(x=>x.id===id);
+  document.getElementById('dtop').style.background=d.colors.top;
+  document.getElementById('dtitle').textContent=d.name;
+  document.getElementById('dbody').innerHTML=`
+    <div style="background:white;border-radius:20px;padding:18px;margin-bottom:14px;border:2px solid ${d.colors.tag};display:flex;align-items:center;gap:14px">
+      <div style="flex-shrink:0;background:${d.colors.bg};border-radius:16px;padding:6px;display:flex;align-items:center;justify-content:center;width:90px;height:80px;overflow:hidden">
+        <div style="transform:scale(0.75);transform-origin:center">${d.art}</div>
+      </div>
+      <div style="font-size:14px;color:#444;line-height:1.8">${d.desc}</div>
+    </div>
+    <div style="background:#FFF9E0;border-radius:18px;padding:16px;margin-bottom:14px;border:2px solid #FFE082">
+      <div style="font-size:15px;font-weight:900;color:#8B6914;margin-bottom:10px">🔍 علامات قد تلاحظها</div>
+      ${d.signs.map(s=>`<div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:8px;font-size:14px;color:#5A3E00;line-height:1.7"><div style="width:10px;height:10px;border-radius:50%;background:${d.colors.dot};margin-top:5px;flex-shrink:0"></div><span>${s}</span></div>`).join('')}
+    </div>
+    <div style="background:${d.colors.bg};border:2px solid ${d.colors.tag};border-radius:18px;padding:16px;text-align:center;font-size:15px;font-weight:800;line-height:1.7;color:${d.colors.tagT}">${d.tip}</div>
+    <div style="margin-top:14px;display:flex;justify-content:center">
+      <button class="btn" style="background:linear-gradient(135deg,#5B4FD4,#8B7FE8);color:white;box-shadow:0 4px 14px rgba(91,79,212,.3)" onclick="go('s-chat');initChat();setTimeout(()=>sendQ('أخبرني أكثر عن ${d.name}'),500)">💬 اسأل دكتور نور</button>
+    </div>`;
+  go('s-detail');
+}
+
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')}
+
+let chatOk=false,hist=[];
+function initChat(){
+  if(chatOk)return;chatOk=true;
+  addMsg('bot','أهلاً يا صديقي! 👋 أنا دكتور نور، هنا لأجيب على أسئلتك عن الغذاء الصحي. تفضل واسأل! 😊');
+}
+function addMsg(type,text){
+  const b=document.getElementById('msgs');
+  const d=document.createElement('div');d.className=`msg ${type}`;d.textContent=text;
+  b.appendChild(d);b.scrollTop=b.scrollHeight;return d;
+}
+function sendQ(t){document.getElementById('cinput').value=t;document.getElementById('sbtn').disabled=false;sendMsg()}
+async function sendMsg(){
+  const i=document.getElementById('cinput');const t=i.value.trim();if(!t)return;
+  if(!navigator.onLine){addMsg('bot','عذراً، الدردشة تحتاج إنترنت. لكن يمكنك استكشاف البطاقات بدون إنترنت! 😊');return;}
+  i.value='';document.getElementById('sbtn').disabled=true;
+  addMsg('user',t);hist.push({role:'user',content:t});
+  const ld=addMsg('loading','دكتور نور يكتب...');
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:400,system:`أنت "دكتور نور"، مساعد تعليمي ودود للأطفال (7-14 سنة). قواعد: أجب بالعربية البسيطة، كن مبهجاً، لا تعطِ نصائح طبية، شجع التحدث مع الأهل، 3-4 جمل فقط، رمز تعبيري واحد في النهاية.`,messages:hist})});
+    const data=await r.json();
+    const reply=data.content?.[0]?.text||'عذراً، حاول مرة أخرى!';
+    ld.remove();addMsg('bot',reply);hist.push({role:'assistant',content:reply});
+  }catch(e){ld.remove();addMsg('bot','عذراً! مشكلة في الاتصال. حاول مرة أخرى! 😊')}
+  document.getElementById('sbtn').disabled=false;
+}
+buildGrid();
+updateOnlineStatus();
+</script>
+</body>
+</html>
